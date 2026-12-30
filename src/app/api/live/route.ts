@@ -40,7 +40,7 @@ async function fetchGoogleNews(limit = 8): Promise<LiveFeedItem[]> {
     const matches = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, limit);
 
     return matches
-      .map((match, idx) => {
+      .map((match, idx): LiveFeedItem | null => {
         const block = match[1];
         const rawTitle = block.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "";
         const link = block.match(/<link>([\s\S]*?)<\/link>/)?.[1] ?? "";
@@ -51,7 +51,7 @@ async function fetchGoogleNews(limit = 8): Promise<LiveFeedItem[]> {
         if (!cleanedTitle || !link) return null;
         return {
           id: `gn-${idx}-${Buffer.from(link).toString("base64").slice(0, 8)}`,
-          category: "news" as const,
+          category: "news",
           source: decodeHtml(source),
           community: "t/worldnews",
           title: cleanedTitle,
